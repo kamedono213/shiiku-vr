@@ -47,6 +47,7 @@ export const PARTS={
  soil:{name:'土と砂',kind:'sub',col:0xb08a58},chip:{name:'木のチップ',kind:'sub',col:0xc99a5e},paper:{name:'紙のチップ',kind:'sub',col:0xe9e2d4},coco:{name:'ヤシがらの土',kind:'sub',col:0x5e3f28},
  cave:{name:'岩のかくれ家',kind:'hide',r:.1},moss:{name:'しめったかくれ家',kind:'moss',r:.09},dish:{name:'水入れ',kind:'water',r:.06},slate:{name:'平たい石',kind:'rock',r:.09},wood:{name:'流木',kind:'wood',r:.1},
  leaf:{name:'落ち葉',kind:'leaf',r:.08},house:{name:'木の家',kind:'hide',r:.1},tunnel:{name:'トンネル',kind:'tunnel',r:.09},wheel:{name:'回し車',kind:'wheel',r:.115},sand:{name:'砂あび',kind:'sand',r:.085},hay:{name:'干し草',kind:'hay',r:.065},step:{name:'木の台',kind:'step',r:.095},bottle:{name:'給水びん',kind:'water',r:.03,wall:1},hammock:{name:'ハンモック',kind:'hammock',top:1},
+ cush:{name:'クッション',kind:'cush',r:.13},gate:{name:'おでかけケース',kind:'gate',r:.13},
  lamp:{name:'あたためるライト',kind:'lamp',top:1},uv1:{name:'弱い紫外線ライト',kind:'uv',top:1,lv:1},uv2:{name:'強い紫外線ライト',kind:'uv',top:1,lv:2}};
 // 見られた動き(観察日記)
 export const ACT={nap:['おひるね','かくれ家の中で まるくなって ねている'],bask:['ひなたぼっこ','あたたかい所で おなかを つけて あたたまる'],hunt:['しっぽを ふる','えものを ねらう時、しっぽの先を ふるわせる'],eat:['もぐもぐ','食べたあとに 舌で 口のまわりを なめる'],yawn:['あくび','大きな口を あけて のびをする'],drink:['水を なめる','舌で 水を すくって のむ'],shed:['だっぴ','古い皮を ぬいで、自分で 食べてしまう'],hand:['手に のった','下から そっと。手の上を 歩く'],adult:['大人に なった','大きく りっぱに 育った'],
@@ -72,6 +73,10 @@ export const HOLD={leo:['下から そっと すくって、体を 全部 ささ
  gp:['1つの手を むねの 下に、もう1つの手を おしりの 下に','体に くっつけて、しっかり ささえる','おどろくと とびおりる ことが ある。低い所で 持つ','回し車は 使わない。背中を いためる ことが ある'],
  chin:['追いかけない。手を 出して、自分から 来るのを 待つ','毛を つかむと、そこの 毛が ごそっと ぬける。にげるための しくみ','持つ時は むねの 下と、しっぽの つけねを ささえる'],
  rat:['しっぽを つかまない。体を ぎゅっと しない','両手で すくうと 安心する','なれると 自分から 手や うでに のぼって くる']};
+export const PLN={mat:'ひざの上',heya:'へやんぽ'};
+// へやんぽ(部屋の さんぽ)の 本当の 話
+export const SANPO={leo:['床は 体が ひえやすい。ひえる前に 帰る','小さな すきまに 入らないように 先に ふさぐ'],bd:['床は 体が ひえやすい。ひえる前に 帰る','日なたで 体を あたためる 動物。まどは しめておく'],skink:['へやんぽには 向いていない。すぐ 帰して あげよう','かわいた 部屋より、しめった 住みかが 好き'],bp:['ヘビは 部屋に はなさない方が よい と いう 考えも ある','出すなら 短く、ずっと 目を はなさない'],
+ ham:['かならず 人が 見ている 時だけ','かいだんや 高い所、はさまる すきまを ふさぐ'],gp:['コードを かじると あぶない。先に しまう','すべらない 床と、かくれる 所を 作る'],chin:['毎日 部屋で 運動すると よい。コードや 家具を かじらないか 見る','暑さに 弱い。すずしい 部屋で'],rat:['毎日 1時間くらいは 外で 遊ばせたい','にげ出す 名人。すきまを ふさいでから']};
 // 部品の台にならべる物
 // その種類に 合わない物(台に出さない)。モルモットに 回し車は 背中に よくない
 export const NOFIT={leo:['leaf','hammock'],bd:['moss','leaf'],skink:['hammock'],bp:['leaf','hammock'],ham:['hammock'],gp:['wheel','hammock','sand'],chin:[],rat:['sand']};

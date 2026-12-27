@@ -1,14 +1,14 @@
 import*as props from'./props.js';
 // 入口: VRのはじまりと終わり、毎コマのくり返し、場面のつながり
 import{THREE,app,scene,cam,rig,hands,readHands,readHead,sticks,UI,HC,HF,go,pointAll,goBack,panels,closePanel,se,music,musicOn,musicOff,CR,oops,put,moving}from'./base.js';
-import{SP,HALL}from'../core/species.js';import{LOOK}from'./look.js';import*as G from'../core/state.js';import*as K from'../save.js';import{toast}from'./say.js';import{hall,home}from'./hall.js';import{shelf,forkAsk}from'./shelf.js';import{openMenu,closeMenu,menuOpen}from'./menu.js';
+import{SP,HALL}from'../core/species.js';import{LOOK}from'./look.js';import*as G from'../core/state.js';import*as K from'../save.js';import{toast}from'./say.js';import{hall,home}from'./hall.js';import{sanpo}from'./sanpo.js';import{shelf,forkAsk}from'./shelf.js';import{openMenu,closeMenu,menuOpen}from'./menu.js';
 const $=q=>document.querySelector(q),Q=new URLSearchParams(location.search),R=app.R,S=()=>G.S;$('#xr').append(R.domElement);
 const AQ=[];let aq=false;const ach=async()=>{AQ.push(...G.checkAch());if(aq)return;aq=true;try{while(AQ.length){await UI.wait(500);if(moving||panels.some(p=>p.modal))continue;const n=AQ.shift();se('lv');toast('★ じっせき　'+n,2200,'#7affd0');await UI.wait(1900)}}finally{aq=false}};
 export const ev={ach,
  // 記録えらび。えらんだら、ネットの新しい記録を確かめてから始める。返事がおそい時は待たずに始め、おくれた返事は記録に書かない
  shelf(){AQ.length=0;K.play(false);return go(()=>shelf(ev))},
  async enter(k){if(k?!K.use(k):!K.blank())return'ng';music();if(k&&S().id){const r=await Promise.race([K.pull(),new Promise(q=>setTimeout(()=>q('late'),6000))]);if(!app.ses)return'back';if(r==='fork'){const f=K.st.fork,i=f?await forkAsk(f):-1;if(i<0)return'back';const q=await K.choose(i===1);if(!app.ses)return'back';if(q!=='ok')return'net'}}if(K.curKey()!==k&&k)return'back';K.play(true);if(!S().start){S().start=Date.now();G.save()}music();await ev.home();return'ok'},
- home:()=>go(()=>home(ev)).then(r=>{ach();return r}),hall:(id,i)=>go(()=>hall(ev,id,i)).then(r=>{ach();return r}),menu:p=>openMenu(ev,p)};
+ home:()=>go(()=>home(ev)).then(r=>{ach();return r}),hall:(id,i)=>go(()=>hall(ev,id,i)).then(r=>{ach();return r}),walk:sp=>go(()=>sanpo(ev,sp)).then(r=>{ach();return r}),menu:p=>openMenu(ev,p)};
 let lt=0,live=false;const tick=t=>{const now=t/1000,dt=Math.min(.05,Math.max(.001,now-lt));lt=now;if(!live)return;readHead();readHands(dt);UI.update(dt);const modal=panels.some(p=>p.modal);
  for(const h of hands){if(h.ad&&!moving&&(!modal||menuOpen())&&!['shelf'].includes(app.stage?.name)){h.ad=false;menuOpen()?closeMenu():openMenu(ev);se('tap')}if(h.back){h.back=false;goBack()}}
  sticks();const st=app.stage;if(st)try{st.update(dt,now)}catch(e){oops(e)}pointAll(dt,now);

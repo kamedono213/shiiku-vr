@@ -3,7 +3,7 @@ import{SP,IDS,PARTS,HALL,NOFIT}from'./species.js';
 // 今の時刻(点検の時だけ window.__now でかえられる)
 export const now=()=>globalThis.__now?.()??Date.now();
 const D=864e5,H=36e5,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,pets:{},fav:null,op:null,days:0,dayK:'',ach:{},st:{meal:0,clean:0,water:0,photo:0,hk:0,hp:0},set:{bgm:.35,se:.8,turn:30,th:0}});
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,heya:{},pets:{},fav:null,op:null,days:0,dayK:'',ach:{},st:{meal:0,clean:0,water:0,photo:0,hk:0,hp:0},set:{bgm:.35,se:.8,turn:30,th:0}});
 const env0=sp=>({sub:null,temp:SP[sp]?.lamp===undefined?26:24,L:[]});
 // food=おなかの もち(日) wat=水のきれいさ moss=しめり気 g=育った日数 tr=なつき top=いちばん なついた時
 export const pet=(sp,now)=>({sp,in:0,t:now,g:0,food:1,last:0,wat:0,moss:0,mist:0,poo:0,pooAt:0,tr:0,top:0,trD:'',trN:0,shed:0,shedN:1.6,see:{},pl:{},env:env0(sp)});
