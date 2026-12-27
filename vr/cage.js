@@ -23,13 +23,13 @@ export class Cage{
   this.icons=s.need.map((k,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(.042,.042),new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false}));m.position.set((i-(s.need.length-1)/2)*.062,-.036,D/2+.0165);this.root.add(m);return{k,m,t,x:c.getContext('2d'),on:null}});
   this.poos=[];this.load();this.refresh()}
  r(k){const P=PARTS[k];return(P.r||.17)*this.hs(k)}
- hs(k){return['hide','moss','tunnel'].includes(PARTS[k].kind)?this.s.hs||1:1}
+ hs(k){return k==='wheel'?({chin:1.5,rat:1.35}[this.s.id]||1):k==='hammock'?({bd:1.3,chin:1.25,rat:1.1}[this.s.id]||1):['hide','moss','tunnel'].includes(PARTS[k].kind)?this.s.hs||1:1}
  base(x,z){const e=Math.min(1,(this.W/2-Math.abs(x))/.04,(this.D/2-Math.abs(z))/.04);return this.p.env.sub?.014+noise(x*14,z*14,this.p.sp.length)*.0045*cl(e):.001}
  // 生き物が立つ高さ
  gy=(x,z)=>{let y=this.base(x,z);for(const i of this.p.env.L)if(i.k==='slate'){const c=Math.cos(i.r||0),s=Math.sin(i.r||0),dx=x-i.x,dz=z-i.z,a=(dx*c-dz*s)/.055,b=(dx*s+dz*c)/.1,q=a*a+b*b;if(q<1.5)y+=.026*cl((1.5-q)*2)}return y};
  load(){for(const i of this.items)this.root.remove(i.o);this.items=[];for(const d of this.p.env.L)if(ITEM[d.k])this.mk(d)}
  mk(d){const o=ITEM[d.k](),it={d,o,k:d.k};this.root.add(o);this.items.push(it);this.set(it);return it}
- set(it){const{d,o}=it;if(PARTS[d.k].wall){o.position.set(Math.sign(d.x||1)*(this.W/2-.026),.05,d.z);o.rotation.set(0,d.x>0?Math.PI:0,0)}else if(PARTS[d.k].top){o.position.set(d.x,this.H-(d.k==='hammock'?.275:.1),d.k==='lamp'?-.02:d.k==='hammock'?-.12:-.11);o.rotation.set(0,0,0)}else{o.position.set(d.x,this.base(d.x,d.z)-.002,d.z);o.rotation.set(0,d.r||0,0)}o.scale.setScalar(this.hs(d.k))}
+ set(it){const{d,o}=it;if(PARTS[d.k].wall){o.position.set(Math.sign(d.x||1)*(this.W/2-.026),.05,d.z);o.rotation.set(0,d.x>0?Math.PI:0,0)}else if(PARTS[d.k].top){o.position.set(d.x,this.H-(d.k==='hammock'?.275*this.hs('hammock'):.1),d.k==='lamp'?-.02:d.k==='hammock'?-.12:-.11);o.rotation.set(0,0,0)}else{o.position.set(d.x,this.base(d.x,d.z)-.002,d.z);o.rotation.set(0,d.r||0,0)}o.scale.setScalar(this.hs(d.k))}
  // 中に物をおく。はみ出さない所へ、重なったら少しずらす
  place(k,x,z,r=0){const P=PARTS[k],pr=this.r(k),zr=P.top?0:pr;x=cl(x,-this.W/2+pr+.004,this.W/2-pr-.004);z=cl(z,-this.D/2+zr,this.D/2-zr-.008);if(P.wall){this.p.env.L=this.p.env.L.filter(i=>i.k!==k);x=Math.sign(x||1)*(this.W/2-.03)}else if(P.kind==='lamp'||P.kind==='uv'||P.top){this.p.env.L=this.p.env.L.filter(i=>PARTS[i.k].kind!==P.kind);z=0;if(P.kind==='lamp')x=cl(x,-this.W/2+.08,this.W/2-.08)}else for(let n=0;n<24;n++){let hit=0;for(const i of this.p.env.L){const q=PARTS[i.k];if(q.top||q.wall)continue;const dx=x-i.x,dz=z-i.z,d=Math.hypot(dx,dz)||.001,m=(pr+this.r(i.k))*.9;if(d<m){hit=1;x+=dx/d*(m-d+.002);z+=dz/d*(m-d+.002)}}x=cl(x,-this.W/2+pr,this.W/2-pr);z=cl(z,-this.D/2+pr,this.D/2-pr-.008);if(!hit)break}
   if(this.p.env.L.length>=14)return null;const d={k,x:+x.toFixed(3),z:+z.toFixed(3),r:+r.toFixed(2)};this.p.env.L.push(d);this.load();this.refresh();return this.items.find(i=>i.d===d)}

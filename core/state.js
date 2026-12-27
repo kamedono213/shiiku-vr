@@ -1,13 +1,13 @@
 // 1人分の記録と、育ち方の決まり。画面はここをよむだけ。時計は now を外からわたす(点検しやすいように)
-import{SP,IDS,PARTS,HALL}from'./species.js';
+import{SP,IDS,PARTS,HALL,NOFIT}from'./species.js';
 // 今の時刻(点検の時だけ window.__now でかえられる)
 export const now=()=>globalThis.__now?.()??Date.now();
 const D=864e5,H=36e5,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,pets:{},fav:null,op:null,days:0,dayK:'',ach:{},st:{meal:0,clean:0,water:0,photo:0},set:{bgm:.35,se:.8,turn:30,th:0}});
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,pets:{},fav:null,op:null,days:0,dayK:'',ach:{},st:{meal:0,clean:0,water:0,photo:0,hk:0,hp:0},set:{bgm:.35,se:.8,turn:30,th:0}});
 const env0=sp=>({sub:null,temp:SP[sp]?.lamp===undefined?26:24,L:[]});
 // food=おなかの もち(日) wat=水のきれいさ moss=しめり気 g=育った日数 tr=なつき top=いちばん なついた時
-export const pet=(sp,now)=>({sp,in:0,t:now,g:0,food:1,last:0,wat:0,moss:0,mist:0,poo:0,pooAt:0,tr:0,top:0,trD:'',trN:0,shed:0,shedN:1.6,see:{},env:env0(sp)});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};r.pets={};for(const[k,p]of Object.entries(o?.pets||{}))if(SP[k]&&p&&typeof p==='object')r.pets[k]={...pet(k,p.t||0),...p,env:{...env0(k),...p.env}};if(o)opFill(r);else r.op=null;return r};
+export const pet=(sp,now)=>({sp,in:0,t:now,g:0,food:1,last:0,wat:0,moss:0,mist:0,poo:0,pooAt:0,tr:0,top:0,trD:'',trN:0,shed:0,shedN:1.6,see:{},pl:{},env:env0(sp)});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};r.pets={};for(const[k,p]of Object.entries(o?.pets||{}))if(SP[k]&&p&&typeof p==='object')r.pets[k]={...pet(k,p.t||0),...p,env:{...env0(k),...p.env}};for(const k in r.pets){const e=r.pets[k].env;e.L=(e.L||[]).filter(d=>PARTS[d.k]&&!NOFIT[k].includes(d.k))}if(o)opFill(r);else r.op=null;return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 export const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -56,6 +56,7 @@ export const water=p=>{p.wat=1;S.st.water++;save()},mist=(p,onMoss)=>{p.mist=cl(
 export function trust(p,n,now){const d=day(now);if(p.trD!==d){p.trD=d;p.trN=0}const k=Math.min(n,12-(p.trN||0));if(k>0){p.trN=(p.trN||0)+k;p.tr=cl(p.tr+k,0,100);p.top=Math.max(p.top,p.tr)}return Math.max(0,k)}
 export const shedDone=p=>{p.shed=0;p.shedN=p.g+(p.g<8?2.2:4);save()};
 export const seen=(p,k,now)=>{if(p.see[k])return false;p.see[k]=now;S.st.photo++;save();return true};
+export const placed=(p,k,now)=>{if(p.pl[k])return false;p.pl[k]=now;S.st.photo++;save();return true};
 export function bring(p,now){p.in=now;p.t=now;p.food=1;p.wat=Math.max(p.wat,.6);p.last=0;save()}
 // ひらいている動物(op): それぞれの館の1つ目から始まり、住みかが完成すると その場で 次が1つ ひらく。一度ひらいたら とじない
 const H1=Object.values(HALL).map(h=>h.L[0]);
@@ -84,5 +85,8 @@ export const ACH=[
  {id:'a9',name:'ぜんぶの なかま',tx:'8しゅるい 全部 むかえる',f:()=>n1()>=8},
  {id:'a10',name:'りっぱな 飼育員',tx:'4しゅるい 大人まで 育てる',f:()=>Object.values(S.pets).filter(p=>p.in&&adult(p)).length>=4},
  {id:'a11',name:'日記が いっぱい',tx:'観察日記の写真を 40枚',f:()=>S.st.photo>=40},
+ {id:'a12',name:'手から手へ',tx:'手から手へ 20回 わたす',f:()=>(S.st.hp||0)>=20},
+ {id:'a13',name:'お気に入りの 場所',tx:'手から 10か所に おろす',f:()=>Object.values(S.pets).reduce((n,p)=>n+Object.keys(p.pl||{}).length,0)>=10},
+ {id:'a14',name:'みんなと 手の上',tx:'4しゅるいが 手に のった',f:()=>Object.values(S.pets).filter(p=>p.see.hand||Object.keys(p.pl||{}).length).length>=4},
  {id:'a7',name:'観察する人',tx:'観察日記の写真を 8枚',f:()=>S.st.photo>=8}];
 export const checkAch=()=>{const n=[];for(const a of ACH)if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();n.push(a.name)}if(n.length)save();return n};

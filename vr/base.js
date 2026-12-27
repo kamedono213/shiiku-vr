@@ -25,7 +25,7 @@ export const hands=[0,1].map(i=>{const ray=R.xr.getController(i),grip=R.xr.getCo
  const h={i,ray,line,dot,grip,glove,bend,held:null,G:V(),src:null,on:false,trig:0,sq:0,b:false,a:false,down:false,up:false,back:false,ad:false,st:false,gd:false,gu:false,x:0,y:0,V:V(),P:V(),L:null,o:V(),d:V()};ray.addEventListener('connected',e=>{h.src=e.data;h.on=true});ray.addEventListener('disconnected',()=>{h.src=null;h.on=false});return h});
 const HP=V(),Q4=new THREE.Quaternion();
 export function readHands(dt){for(const h of hands){const B=h.src?.gamepad?.buttons||[],v=k=>B[k]?.value||(B[k]?.pressed?1:0),t=v(0),q=v(1),b=!!B[5]?.pressed,a=!!B[4]?.pressed;h.st=!!B[3]?.pressed;h.down=h.trig<=.5&&t>.5;h.up=h.trig>.5&&t<=.5;h.gd=h.sq<=.5&&q>.5;h.gu=h.sq>.5&&q<=.5;h.trig=t;h.sq=q;h.back=b&&!h.b;h.b=b;h.ad=a&&!h.a;h.a=a;const A=h.src?.gamepad?.axes||[];h.x=A[2]||0;h.y=A[3]||0;
- h.ray.getWorldPosition(h.o);h.d.set(0,0,-1).applyQuaternion(h.ray.getWorldQuaternion(Q4));HP.copy(h.o);if(h.L)h.V.lerp(HP.clone().sub(h.L).divideScalar(dt),.45);h.P.multiplyScalar(Math.exp(-dt*8));if(h.V.lengthSq()>h.P.lengthSq())h.P.copy(h.V);h.L=HP.clone();h.grip.getWorldPosition(h.G).lerp(h.o,.4);h.line.visible=h.on&&!h.held;h.dot.visible=false;h.bend(dt)}}
+ h.ray.getWorldPosition(h.o);h.d.set(0,0,-1).applyQuaternion(h.ray.getWorldQuaternion(Q4));HP.copy(h.o);if(h.L)h.V.lerp(HP.clone().sub(h.L).divideScalar(dt),.45);h.P.multiplyScalar(Math.exp(-dt*8));if(h.V.lengthSq()>h.P.lengthSq())h.P.copy(h.V);h.L=HP.clone();h.grip.getWorldPosition(h.G).lerp(h.o,.4);h.line.visible=h.on&&!h.held&&!h.pet;h.dot.visible=false;h.bend(dt)}}
 export const buzz=(h,v=.4,ms=40)=>{for(const q of h?[h]:hands)try{q.src?.gamepad?.hapticActuators?.[0]?.pulse?.(v,ms)}catch{}};
 // ---- 頭
 export const HC=V(0,1.6,0),HF=V(0,0,-1),HU=V(0,1,0);const hq=new THREE.Quaternion();
@@ -53,7 +53,10 @@ let snap=0,both=false;export function sticks(){const b=hands.every(h=>h.on&&h.st
 export const VOL={get se(){return S.set.se},get bgm(){return S.set.bgm}};
 window.SE={get on(){return{se:S.set.se>0}},get vol(){return{se:S.set.se}}};
 export const CR=sounds();export const se=n=>{if(n&&!CR.sfx(n))console.warn('音がない',n)};
-const bg=new Audio();bg.loop=true;let bn='';export const music=n=>{if(n!==undefined&&n!==bn){bn=n;if(n){bg.src='audio/bgm/'+n+'.mp3';bg.play().catch(()=>{})}else bg.pause()}bg.volume=cl(S.set.bgm*.55)};export const musicOn=()=>{if(bn)bg.play().catch(()=>{})},musicOff=()=>bg.pause();
+// 曲: 場面(家・爬虫類・齧歯類)と 昼夜で分ける。同じ場面の曲は 順番をまぜ、1曲おわったら 次の曲へ
+const TUNE={home_day:['amacha_yuruyakanaasayake','kevin_easy_lemon'],home_night:['amacha_seijakunohoshizora','peri_gentle_theme2'],gessi_day:['amacha_harpohikunezumi','peri_holiday2','kevin_rainbows'],gessi_night:['amacha_yuubenohoshi','peri_snowy_day4'],hachu_day:['kevin_slow_heat','peri_resort2','kevin_bumba_crossing'],hachu_night:['kevin_groove_grove','peri_wonder6']};
+const bg=new Audio(),bags={};let bn='',bl='',be=0;const tune=()=>{const h=new Date().getHours(),k=bn+(h>=6&&h<18?'_day':'_night'),A=TUNE[k];if(!A)return;let b=bags[k];if(!b?.length){b=bags[k]=A.map(a=>[Math.random(),a]).sort((x,y)=>x[0]-y[0]).map(a=>a[1]);if(b.length>1&&b[0]===bl)b.push(b.shift())}bl=b.shift();bg.src='audio/bgm/'+bl+'.mp3';bg.play().catch(()=>{})};bg.addEventListener('ended',()=>{be=0;if(bn)tune()});bg.addEventListener('error',()=>{if(bn&&++be<3)setTimeout(()=>bn&&bg.error&&tune(),3000)});
+export const music=n=>{if(n!==undefined&&n!==bn){bn=n;be=0;if(n)tune();else bg.pause()}bg.volume=cl(S.set.bgm*.92)};export const musicOn=()=>{if(bn)bg.play().catch(()=>{})},musicOff=()=>bg.pause();window.__bgm=()=>({bn,bl,vol:bg.volume,on:!bg.paused,src:bg.src});
 // ---- さす物。{o:形 or panel:板, hit(h),up(h),hover(h,交点),far}。上にある板が先
 export const panels=[];const rc=new THREE.Raycaster();
 export function openPanel(p,press,o={}){const q={p,press,...o};panels.push(q);p.mesh.material.depthTest=false;p.mesh.material.fog=false;p.mesh.renderOrder=o.order||30;scene.add(p.mesh);p.entry=q;p.mesh.scale.setScalar(.01);UI.tw(140,k=>p.mesh.scale.setScalar(Math.max(.01,out(k))));return q}
@@ -65,7 +68,7 @@ export function front(p,r=1.45,dy=-.12,az=0,face=true){readHead();const a=headYa
 export const app={R,stage:null,ses:null,end:()=>app.ses?.end()};
 // 毎コマ: 手の光で何をさしているか
 export function pointAll(dt,t){const modal=panels.filter(q=>q.modal).at(-1),Ps=modal?[modal]:panels,hov=new Map(),st=app.stage;for(const p of panels)hov.set(p.p,null);let floor=null,HV=new Set();
- for(const h of hands){if(!h.on||h.held)continue;rc.set(h.o,h.d);rc.far=Math.max(60,st?.far||0);let best=null;for(const q of Ps){if(!q.p.mesh.visible)continue;q.p.mesh.updateWorldMatrix(true,false);const x=rc.intersectObject(q.p.mesh,false)[0];if(x&&(!best||x.distance<best.x.distance-.02))best={x,q}}
+ for(const h of hands){if(!h.on||h.held||h.pet)continue;rc.set(h.o,h.d);rc.far=Math.max(60,st?.far||0);let best=null;for(const q of Ps){if(!q.p.mesh.visible)continue;q.p.mesh.updateWorldMatrix(true,false);const x=rc.intersectObject(q.p.mesh,false)[0];if(x&&(!best||x.distance<best.x.distance-.02))best={x,q}}
   if(best){h.line.scale.z=best.x.distance;h.dot.visible=true;h.dot.position.copy(best.x.point);const b=best.q.p.at(best.x.uv);if(b){hov.set(best.q.p,b.id);if(h.hv!==b.id){h.hv=b.id;buzz(h,.12,10)}if(h.down&&!moving&&!app.busyUI){h.down=false;h.on1=null;try{const r=best.q.press(b.id,h);r?.catch?.(oops)}catch(e){oops(e)}}}else{h.hv=null;if(h.down)h.down=false}continue}
   h.line.scale.z=h.near?.05:st?.lineL||2.5;if(modal||moving||!st)continue;
   if(!(st.busy?.())){let b=null;for(const k of st.picks||[]){if(!k.o.visible||k.off?.())continue;k.o.updateWorldMatrix(true,true);const x=rc.intersectObject(k.o,!!k.deep)[0];if(x&&x.distance<(st.far||99)&&(!b||x.distance<b.x.distance))b={x,k}}
