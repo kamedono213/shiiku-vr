@@ -21,7 +21,7 @@ input{flex:1 1 170px;min-width:0;font:inherit;font-size:20px;padding:6px 12px;mi
 <div id="xr"></div>
 <script>
 // 版の番号。中のファイルを変えたら、かならず1つ上げる(全部の部品をこの番号つきで読むので、古い控えがまざらない)
-window.VRV=6;
+window.VRV=7;
 for(const f of['furi','furi-run'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
 {const m=document.createElement('script');m.type='importmap';const o={};for(const f of['save','page',...['state','species','heya'].map(f=>'core/'+f),...['main','animal','base','book','brain','cage','care','fx','hall','handle','hold','look','menu','mk','props','room','sanpo','deco','diy','fur','pc','say','shelf','snd','ui'].map(f=>'vr/'+f)])o[`./${f}.js`]=`./${f}.js?v=${VRV}`;m.textContent=JSON.stringify({imports:o});document.head.append(m)}
 </script>
